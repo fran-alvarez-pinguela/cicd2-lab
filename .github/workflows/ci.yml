@@ -102,11 +102,11 @@ jobs:
         run: |
           scp -v \
             -o StrictHostKeyChecking=no \
-            target/cicd.war \
-            admin@$AWS_HOSTNAME:/tmp/cicd.war
+            target/cicd2.war \
+            admin@$AWS_HOSTNAME:/tmp/cicd2.war
 
       - name: Deploy WAR to Tomcat 10
         run: |
           ssh -o StrictHostKeyChecking=no \
             admin@$AWS_HOSTNAME \
-            "sudo cp /tmp/cicd.war /var/lib/tomcat10/webapps/cicd.war"
+            "sudo cp /tmp/cicd2.war /var/lib/tomcat10/webapps/cicd2.war"
