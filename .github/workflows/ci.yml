@@ -68,6 +68,8 @@ jobs:
 
           echo "Checking index.jsp..."
           curl -sf http://localhost:8080/cicd2/index.jsp | grep "CICD2"
+          curl -sf http://localhost:8080/cicd2/index.jsp | grep "Tablet Added"
 
           echo "Checking REST endpoint /api/products..."
           curl -sf http://localhost:8080/cicd2/api/products | grep "Laptop"
+          curl -sf http://localhost:8080/cicd2/api/products | grep "Tablet"
