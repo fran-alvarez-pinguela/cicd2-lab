@@ -73,3 +73,32 @@ jobs:
           echo "Checking REST endpoint /api/products..."
           curl -sf http://localhost:8080/cicd2/api/products | grep "Laptop"
           curl -sf http://localhost:8080/cicd2/api/products | grep "Tablet"
+  deploy-aws:
+    needs: test-war
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Step 1 - Download cicd2.war artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: cicd2-war
+          path: target/
+
+      - name: Step 2 - Copy WAR to AWS EC2 and verify
+        env:
+          AWS_SSH_KEY: ${{ secrets.AWS_SSH_KEY }}
+          AWS_HOSTNAME: ${{ secrets.AWS_HOSTNAME }}
+          AWS_USER: ${{ secrets.AWS_USER }}
+          AWS_URL: ${{ vars.AWS_URL }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$AWS_SSH_KEY" | tr -d '\r' > ~/.ssh/id_ec2
+          chmod 600 ~/.ssh/id_ec2
+
+          scp -i ~/.ssh/id_ec2 -o StrictHostKeyChecking=no target/cicd2.war "${AWS_USER}@${AWS_HOSTNAME}:/tmp/cicd2.war"
+          ssh -i ~/.ssh/id_ec2 -o StrictHostKeyChecking=no "${AWS_USER}@${AWS_HOSTNAME}" "sudo cp /tmp/cicd2.war /var/lib/tomcat10/webapps/cicd2.war"
+
+          sleep 8
+          curl -sf "${AWS_URL}/cicd2/index.jsp" | grep "cicd2"
+          curl -sf "${AWS_URL}/cicd2/api/products" | grep "Tablet"
