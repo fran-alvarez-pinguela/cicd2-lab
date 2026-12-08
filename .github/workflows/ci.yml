@@ -13,10 +13,10 @@ jobs:
 
     steps:
       - name: 1. Download code from GitHub
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 2. Set up Java 17 and Maven cache
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: '17'
           distribution: 'temurin'
@@ -26,7 +26,7 @@ jobs:
         run: mvn clean package
 
       - name: 4. Save cicd2.war as a build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: cicd2-war
           path: target/cicd2.war
