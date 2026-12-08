@@ -1,5 +1,5 @@
 
-name: CI - Build and Test cicd2
+name: CI - Build,  Test  and deploy cicd2
 
 on:
   push:
@@ -95,12 +95,6 @@ jobs:
           chmod 700 ~/.ssh
           printf '%s\n' "$AWS_SSH_KEY" | tr -d '\r' > ~/.ssh/aws_key
           chmod 600 ~/.ssh/aws_key
-          echo "Checking SSH connection..."
-          ssh -i ~/.ssh/aws_key \
-            -o StrictHostKeyChecking=no \
-            -o ConnectTimeout=15 \
-            "$AWS_USER@$AWS_HOSTNAME" \
-            "echo 'SSH connection successful'"
           echo "Uploading WAR..."
           scp -i ~/.ssh/aws_key \
             -o StrictHostKeyChecking=no \
@@ -112,3 +106,7 @@ jobs:
             "$AWS_USER@$AWS_HOSTNAME" \
             "sudo cp /tmp/cicd2.war /var/lib/tomcat10/webapps/cicd2.war"
            echo "Deployment completed."
+           echo "Testing deployment..."
+           sleep 10
+           curl -sf "${AWS_URL}/cicd2/index.jsp" | grep "cicd2"
+           curl -sf "${AWS_URL}/cicd2/api/products" | grep "Tablet"
