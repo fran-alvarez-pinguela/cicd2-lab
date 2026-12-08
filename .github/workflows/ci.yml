@@ -108,5 +108,5 @@ jobs:
            echo "Deployment completed."
            echo "Testing deployment..."
            sleep 10
-           curl -sf "${AWS_URL}/cicd2/index.jsp" | grep "cicd2"
+           curl -sf "${AWS_URL}/cicd2/index.jsp" | grep "CICD2"
            curl -sf "${AWS_URL}/cicd2/api/products" | grep "Tablet"
