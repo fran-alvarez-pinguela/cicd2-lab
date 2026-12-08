@@ -1,0 +1,32 @@
+
+name: CI - Build and Test cicd2
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-war:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Download code from GitHub
+        uses: actions/checkout@v4
+
+      - name: 2. Set up Java 17 and Maven cache
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: 3. Compile and package cicd2.war
+        run: mvn clean package
+
+      - name: 4. Save cicd2.war as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cicd2-war
+          path: target/cicd2.war
