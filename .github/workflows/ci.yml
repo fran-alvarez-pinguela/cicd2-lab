@@ -30,3 +30,44 @@ jobs:
         with:
           name: cicd2-war
           path: target/cicd2.war
+  test-war:
+    needs: build-war
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Download cicd2.war from build-war
+        uses: actions/download-artifact@v8
+        with:
+          name: cicd2-war
+          path: target/
+
+      - name: 2. Set up Java 17 for Tomcat
+        uses: actions/setup-java@v6
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: 3. Install Tomcat 10 and deploy cicd2.war
+        run: |
+          TOMCAT_VERSION=10.1.34
+          curl -fsSL "https://archive.apache.org/dist/tomcat/tomcat-10/v${TOMCAT_VERSION}/bin/apache-tomcat-${TOMCAT_VERSION}.tar.gz" -o /tmp/tomcat.tar.gz
+          tar -xzf /tmp/tomcat.tar.gz -C /tmp
+          cp target/cicd2.war "/tmp/apache-tomcat-${TOMCAT_VERSION}/webapps/cicd2.war"
+          "/tmp/apache-tomcat-${TOMCAT_VERSION}/bin/startup.sh"
+
+      - name: 4. Wait for Tomcat and test HTTP endpoints
+        run: |
+          echo "Waiting for Tomcat 10 to deploy cicd2.war..."
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8080/cicd2/index.jsp >/dev/null && curl -sf http://localhost:8080/cicd2/api/products >/dev/null; then
+              echo "Application is up!"
+              break
+            fi
+            sleep 2
+          done
+
+          echo "Checking index.jsp..."
+          curl -sf http://localhost:8080/cicd2/index.jsp | grep "cicd2"
+
+          echo "Checking REST endpoint /api/products..."
+          curl -sf http://localhost:8080/cicd2/api/products | grep "Laptop"
