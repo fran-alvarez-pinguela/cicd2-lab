@@ -1,0 +1,16 @@
+name: Workflow 1 - Practice Basics
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  say-hello:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Step 1 - Run basic shell commands
+        run: |
+          echo "Starting my first GitHub Action!"
+          mkdir test-folder
+          echo "Hello Student" > test-folder/message.txt
+          cat test-folder/message.txt
