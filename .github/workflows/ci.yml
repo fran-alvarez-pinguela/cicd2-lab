@@ -84,29 +84,31 @@ jobs:
           name: cicd2-war
           path: target/
 
-      - name: Step 2 - Copy WAR to AWS EC2 and verify
+      - name: Step 2 - Copy WAR to AWS EC2 and deploy
         env:
           AWS_SSH_KEY: ${{ secrets.AWS_SSH_KEY }}
           AWS_HOSTNAME: ${{ secrets.AWS_HOSTNAME }}
           AWS_USER: ${{ secrets.AWS_USER }}
           AWS_URL: ${{ vars.AWS_URL }}
         run: |
-          sudo apt-get update -y
-          sudo apt-get install openssh-client -y
-          eval "$(ssh-agent -s)"
-          printf '%s\n' "$AWS_SSH_KEY" | tr -d '\r' | ssh-add -
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-
-      - name: Upload WAR to AWS
-        run: |
-          scp -v \
+          printf '%s\n' "$AWS_SSH_KEY" | tr -d '\r' > ~/.ssh/aws_key
+          chmod 600 ~/.ssh/aws_key
+          echo "Checking SSH connection..."
+          ssh -i ~/.ssh/aws_key \
+            -o StrictHostKeyChecking=no \
+            -o ConnectTimeout=15 \
+            "$AWS_USER@$AWS_HOSTNAME" \
+            "echo 'SSH connection successful'"
+          echo "Uploading WAR..."
+          scp -i ~/.ssh/aws_key \
             -o StrictHostKeyChecking=no \
             target/cicd2.war \
-            admin@$AWS_HOSTNAME:/tmp/cicd2.war
-
-      - name: Deploy WAR to Tomcat 10
-        run: |
-          ssh -o StrictHostKeyChecking=no \
-            admin@$AWS_HOSTNAME \
+            "$AWS_USER@$AWS_HOSTNAME:/tmp/cicd2.war"
+          echo "Deploying WAR..."
+          ssh -i ~/.ssh/aws_key \
+            -o StrictHostKeyChecking=no \
+            "$AWS_USER@$AWS_HOSTNAME" \
             "sudo cp /tmp/cicd2.war /var/lib/tomcat10/webapps/cicd2.war"
+           echo "Deployment completed."
